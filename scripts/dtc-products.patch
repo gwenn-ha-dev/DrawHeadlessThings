@@ -29,7 +29,7 @@ index bcf1ec50..c994c480 100644
    public static var community: [Specification] = {
      let availableModels = Set(
 diff --git a/Libraries/Downloader/Sources/ModelZoo+Downloads.swift b/Libraries/Downloader/Sources/ModelZoo+Downloads.swift
-index 9cd48561..94fa722e 100644
+index eae2d9e1..b47792db 100644
 --- a/Libraries/Downloader/Sources/ModelZoo+Downloads.swift
 +++ b/Libraries/Downloader/Sources/ModelZoo+Downloads.swift
 @@ -297,7 +297,9 @@ extension ModelZoo {
@@ -200,10 +200,10 @@ index d295a81a..8cd3099f 100644
              at: coreMLUrl.appendingPathComponent("ltx_2.3_tae/weight.bin"),
 diff --git a/Libraries/MediaGenerationKit/Sources/BaseModelImporter.swift b/Libraries/MediaGenerationKit/Sources/BaseModelImporter.swift
 new file mode 100644
-index 00000000..bf50c541
+index 00000000..c1a2ca9f
 --- /dev/null
 +++ b/Libraries/MediaGenerationKit/Sources/BaseModelImporter.swift
-@@ -0,0 +1,206 @@
+@@ -0,0 +1,208 @@
 +@preconcurrency import Diffusion
 +import Foundation
 +import ModelOp
@@ -399,8 +399,10 @@ index 00000000..bf50c541
 +    -> UInt16
 +  {
 +    switch version {
-+    case .hunyuanVideo, .wan21_14b, .wan22_5b, .longcatVideoAvatar1_5:
++    case .hunyuanVideo, .wan21_14b, .wan22_5b, .longcatVideoAvatar1_5, .minimaxH3:
 +      return 12
++    case .minimaxH3Image:
++      return 64
 +    case .pixart:
 +      return artifactFileName.contains("512") ? 8 : 16
 +    case .v1, .v2, .kandinsky21, .svdI2v, .seedvr2_3b, .seedvr2_7b, .wan21_1_3b:
@@ -411,10 +413,42 @@ index 00000000..bf50c541
 +  }
 +}
 diff --git a/Libraries/MediaGenerationKit/Sources/MediaGenerationPipeline.swift b/Libraries/MediaGenerationKit/Sources/MediaGenerationPipeline.swift
-index 1ceabf7d..a8dde88c 100644
+index 1bda67b9..f4e61095 100644
 --- a/Libraries/MediaGenerationKit/Sources/MediaGenerationPipeline.swift
 +++ b/Libraries/MediaGenerationKit/Sources/MediaGenerationPipeline.swift
-@@ -659,6 +659,13 @@ public struct MediaGenerationPipeline: Sendable {
+@@ -624,6 +624,17 @@ public struct MediaGenerationPipeline: Sendable {
+ 
+     /// Decodes the preview image at `position` on demand.
+     public subscript(position: Int) -> CGImage {
++      guard let image = image(at: position) else {
++        preconditionFailure("failed to decode preview image at index \(position)")
++      }
++      return image
++    }
++
++    /// Non-trapping twin of the subscript, added by the DrawHeadlessThings
++    /// dtc-products.patch. Some latents (LTX-2 / LTX-2.3) can only be previewed
++    /// through the CoreML tiny decoders the Draw Things app bundles; without
++    /// them there is no image to return, which is not a programming error.
++    public func image(at position: Int) -> CGImage? {
+       precondition(indices.contains(position))
+       let previewTensor: Tensor<FloatType>
+       if count == 1 {
+@@ -637,12 +648,7 @@ public struct MediaGenerationPipeline: Sendable {
+           0..<shape[3]
+         ].copied()
+       }
+-      guard
+-        let image = MediaGenerationImageCodec.previewImage(from: previewTensor, version: version)
+-      else {
+-        preconditionFailure("failed to decode preview image at index \(position)")
+-      }
+-      return image
++      return MediaGenerationImageCodec.previewImage(from: previewTensor, version: version)
+     }
+   }
+ 
+@@ -675,6 +681,13 @@ public struct MediaGenerationPipeline: Sendable {
        let data = try MediaGenerationImageCodec.encode(tensor, type: type)
        try data.write(to: url, options: options)
      }
@@ -429,11 +463,11 @@ index 1ceabf7d..a8dde88c 100644
  
    internal final class Storage: @unchecked Sendable {
 diff --git a/Package.resolved b/Package.resolved
-index b8854a8f..08136a0d 100644
+index 37f19eb5..0c3da66e 100644
 --- a/Package.resolved
 +++ b/Package.resolved
 @@ -33,14 +33,6 @@
-         "version" : "1.27.2"
+         "version" : "1.27.6"
        }
      },
 -    {
@@ -448,7 +482,7 @@ index b8854a8f..08136a0d 100644
        "identity" : "s4nnc",
        "kind" : "remoteSourceControl",
 diff --git a/Package.swift b/Package.swift
-index cde63ca0..28a303e4 100644
+index 06649dd3..5459cb83 100644
 --- a/Package.swift
 +++ b/Package.swift
 @@ -9,6 +9,14 @@ let package = Package(

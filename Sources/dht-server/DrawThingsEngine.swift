@@ -8,7 +8,7 @@ import _MediaGenerationKit
 /// Pinned engine commit. Bumped when we re-resolve the `draw-things-community`
 /// dependency in `Package.swift` / `Package.resolved`. Surfaced via
 /// `/v1/info` and on every generation response's `RunMetadata`.
-let dhtEngineVersion = "draw-things-community@6c1dd09"
+let dhtEngineVersion = "draw-things-community@91469a8"
 
 /// Per-step progress callback shared by every generation method. Called with
 /// `(step, totalSteps, previewPNG)` for each diffusion step the engine emits
@@ -26,6 +26,13 @@ private func encodePNG(_ image: CGImage) -> Data? {
   CGImageDestinationAddImage(dest, image, nil)
   guard CGImageDestinationFinalize(dest) else { return nil }
   return data as Data
+}
+
+/// First image of a live preview as PNG bytes, or `nil` when the engine cannot
+/// decode it. Never subscript a `Preview`: that traps, killing the server, on
+/// latents only the Draw Things app can preview (LTX-2 / LTX-2.3).
+func encodePreviewPNG(_ preview: MediaGenerationPipeline.Preview) -> Data? {
+  preview.image(at: 0).flatMap(encodePNG)
 }
 
 /// A short, single-line excerpt of a prompt, for I/O log lines.
@@ -88,7 +95,7 @@ extension GenerationEngine {
 /// regardless of the user-requested batch size. Source of truth:
 /// `LocalImageGenerator.swift:3975, 5402, 6731, 7639` — identical guard in
 /// all four generate paths: `isVideoModel(version) || .seedvr2_3b ||
-/// .seedvr2_7b`. Z-Image / Flux / SD3 / other Flow-Matching archs do NOT
+/// .seedvr2_7b || .minimaxH3Image`. Z-Image / Flux / SD3 / other Flow-Matching archs do NOT
 /// trigger the cap, contrary to earlier folklore in `engine-quirks.md`.
 private let batchSizeCappedVersions: Set<String> = [
   // Video architectures (per ImageGeneratorUtils.isVideoModel)
@@ -96,9 +103,9 @@ private let batchSizeCappedVersions: Set<String> = [
   "hunyuan_video",
   "wan_v2.1_1.3b", "wan_v2.1_14b", "wan_v2.2_5b",
   "ltx2", "ltx2.3",
-  "longcat_video_avatar_v1.5",
-  // Plus the two seedvr2 variants
-  "seedvr2_3b", "seedvr2_7b",
+  "longcat_video_avatar_v1.5", "minimax_h3",
+  // Plus the two seedvr2 variants and MiniMax H3 Image
+  "seedvr2_3b", "seedvr2_7b", "minimax_h3_image",
 ]
 
 actor DrawThingsEngine: GenerationEngine {
@@ -578,7 +585,7 @@ actor DrawThingsEngine: GenerationEngine {
       onProgress.map { onProg in
         { state, preview in
           if case .generating(let step, let totalSteps) = state {
-            onProg(step, totalSteps, preview.flatMap { encodePNG($0[0]) })
+            onProg(step, totalSteps, preview.flatMap(encodePreviewPNG))
           }
         }
       }
@@ -686,7 +693,7 @@ actor DrawThingsEngine: GenerationEngine {
       onProgress.map { onProg in
         { state, preview in
           if case .generating(let step, let totalSteps) = state {
-            onProg(step, totalSteps, preview.flatMap { encodePNG($0[0]) })
+            onProg(step, totalSteps, preview.flatMap(encodePreviewPNG))
           }
         }
       }

@@ -17,17 +17,17 @@ let package = Package(
     // base-model import).
     // See scripts/setup-dev.sh and scripts/dtc-products.patch.
     // The clone lives in-tree (gitignored) at .sdk-src/draw-things-community
-    // at SHA 6c1dd09303cde8e23b18d1f1e57894a559a498db.
+    // at SHA 91469a894539da050a24529a6335a49cc5736d82.
     .package(path: ".sdk-src/draw-things-community"),
     // s4nnc, pinned to the same revision the draw-things-community clone
-    // resolves (b5476a7 → ccv 69b1ed1), so SwiftPM unifies the two on one
+    // resolves (fb72a77 → ccv e83d9bd), so SwiftPM unifies the two on one
     // version. Bump it together with the engine SHA. We depend on s4nnc
     // directly only to `import NNC` for the one `DynamicGraph.flags` call in
     // DHTServer.swift — that is what lets the patch above stay additive-only
     // (no need to `@_exported import NNC` inside the engine source).
     .package(
       url: "https://github.com/liuliu/s4nnc.git",
-      revision: "b5476a77e7f67f12729872e4b9f1a649b3cd3df0"),
+      revision: "fb72a7733a1ee49d4136f14905306a65f95adad2"),
     .package(
       url: "https://github.com/hummingbird-project/hummingbird.git",
       from: "2.23.0"
@@ -59,6 +59,9 @@ let package = Package(
       name: "DHTServerTests",
       dependencies: [
         "dht-server",
+        .product(name: "_MediaGenerationKit", package: "draw-things-community"),
+        .product(name: "ModelZoo", package: "draw-things-community"),
+        .product(name: "NNC", package: "s4nnc"),
         .product(name: "Hummingbird", package: "hummingbird"),
         .product(name: "HummingbirdTesting", package: "hummingbird"),
       ],
