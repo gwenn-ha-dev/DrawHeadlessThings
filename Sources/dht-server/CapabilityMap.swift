@@ -47,11 +47,11 @@ enum Operation: String, Codable, Sendable, CaseIterable {
 
 /// Quotient over `Architecture` (SDK `ModelVersion`) that groups variants
 /// branching alike in the SDK switches. The capability map is keyed on
-/// `(BehaviorClass, SamplerModifier)` — 28 image+video classes vs 38 raw
+/// `(BehaviorClass, SamplerModifier)` — 30 image+video classes vs 41 raw
 /// architectures. Adding a new `ModelVersion` upstream surfaces as a
 /// compile-time error on `Architecture.behaviorClass`, not as silent drift.
 enum BehaviorClass: String, Codable, Sendable, CaseIterable {
-  // Image (21)
+  // Image (23)
   case sd1x, kandinsky21, sdxl, stableCascade, sd3
   case pixart, auraflow, flux1, flux2, hidream
   case qwenImage, zImage, ernieImage, cosmos2, seedvr2
@@ -62,6 +62,9 @@ enum BehaviorClass: String, Codable, Sendable, CaseIterable {
   // beyond generic groupings: own tokenizer, text encoder and fixed encoder
   // branches, hence their own classes.
   case qwenImage21, flux3, mossImage
+  // Ideogram 4.6 and MiniMax H3 Image take reference images, which Ideogram 4
+  // and MiniMax H3 (video) do not, hence their own classes.
+  case ideogram46, minimaxH3Image
 
   // Video (7)
   case svdI2v, hunyuanVideo, wan21, wan22, ltx2
@@ -92,13 +95,14 @@ extension Architecture {
     case .hiDreamI1: return .hidream
     case .hiDreamO1: return .hidreamO1
     case .ideogram4: return .ideogram4
+    case .ideogram4_6: return .ideogram46
     case .krea2: return .krea2
     case .longcatVideoAvatar1_5: return .longcatAvatar
     case .qwenImage: return .qwenImage
     case .qwenImage2_1: return .qwenImage21
     case .zImage: return .zImage
     case .ernieImage: return .ernieImage
-    case .cosmos2_5_2b: return .cosmos2
+    case .cosmos2_5_2b, .cosmos2_5_2_9b: return .cosmos2
     case .seedvr2_3b, .seedvr2_7b: return .seedvr2
     case .svdI2v: return .svdI2v
     case .hunyuanVideo: return .hunyuanVideo
@@ -106,6 +110,7 @@ extension Architecture {
     case .wan22_5b: return .wan22
     case .ltx2, .ltx2_3: return .ltx2
     case .minimaxH3: return .minimaxH3
+    case .minimaxH3Image: return .minimaxH3Image
     }
   }
 }

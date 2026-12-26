@@ -877,7 +877,7 @@ let capabilityCells: [CapabilityMap.Key: [Operation: ContractTemplate]] = [
       notes: ["Ernie-Image img2img renoise."]),
   ],
 
-  // Cosmos 2.5 2B — image-domain T2I per SDK isVideoModel=false. v0 claims
+  // Cosmos 2.5 2B / 2.9B (Anima) — image-domain T2I per SDK isVideoModel=false. v0 claims
   // txt2img only (img2img unverified, deferred per user direction).
   .init(behaviorClass: .cosmos2, modifier: .none): [
     .txt2img: ContractTemplate(
@@ -887,7 +887,7 @@ let capabilityCells: [CapabilityMap.Key: [Operation: ContractTemplate]] = [
         modernRfExtraSubObjects),
       silentDrops: modernRfNoClipImageDrops,
       notes: [
-        "Cosmos 2.5 2B. Image-generation T2I (NVIDIA Cosmos family, image variant). Flow matching; Qwen3 + T5XXL conditioning, no CLIP.",
+        "Cosmos 2.5 2B / 2.9B (Anima). Image-generation T2I (NVIDIA Cosmos family, image variant). Flow matching; Qwen3 + T5XXL conditioning, no CLIP.",
         "v0 claims txt2img only — img2img is not validated yet; revisit after empirical probe.",
       ]),
   ],
@@ -935,6 +935,119 @@ let capabilityCells: [CapabilityMap.Key: [Operation: ContractTemplate]] = [
         img2imgExtras),
       silentDrops: modernRfNoClipImageDrops,
       notes: ["Ideogram 4 img2img renoise."]),
+  ],
+
+  // Ideogram 4.6 — edits from reference images, unlike Ideogram 4. Catalog
+  // specs ship modifier=.kontext and also generate from text alone.
+  .init(behaviorClass: .ideogram46, modifier: .none): [
+    .txt2img: ContractTemplate(
+      accepted: merging(
+        FieldBundle.universalImageScalars,
+        FieldBundle.commonImageSubObjects,
+        modernRfExtraSubObjects),
+      silentDrops: modernRfNoClipImageDrops,
+      notes: [
+        "Ideogram 4.6. Flow matching; Qwen3 text encoder (no CLIP). Distilled: 12 steps (ddim_trailing), cfg 1, shift 3.85 with resolution-dependent shift off.",
+      ]),
+    .img2img: ContractTemplate(
+      accepted: merging(
+        FieldBundle.universalImageScalars,
+        FieldBundle.commonImageSubObjects,
+        modernRfExtraSubObjects,
+        img2imgExtras),
+      silentDrops: modernRfNoClipImageDrops,
+      notes: [
+        "Ideogram 4.6 img2img renoise.",
+      ]),
+  ],
+
+  .init(behaviorClass: .ideogram46, modifier: .kontext): [
+    .txt2img: ContractTemplate(
+      accepted: merging(
+        FieldBundle.universalImageScalars,
+        FieldBundle.commonImageSubObjects,
+        modernRfExtraSubObjects),
+      silentDrops: modernRfNoClipImageDrops,
+      notes: [
+        "Ideogram 4.6. Flow matching; Qwen3 text encoder (no CLIP). Distilled: 12 steps (ddim_trailing), cfg 1, shift 3.85 with resolution-dependent shift off.",
+      ]),
+    .edit: ContractTemplate(
+      accepted: merging(
+        FieldBundle.universalImageScalars,
+        merging(["loras": F.loras, "upscaler": F.upscaler], [:]),
+        modernRfExtraSubObjects,
+        merging(instructionEditExtras, ["reference_image": F.referenceImage])),
+      silentDrops: modernRfNoClipImageDrops + [
+        SilentDrop(field: "controlnets", reason: "Kontext edit path does not engage controlnets"),
+        SilentDrop(field: "depth_image", reason: "Not used in the Kontext edit path"),
+      ],
+      notes: [
+        "Ideogram 4.6 instruction-edit. The prompt refers to the images as image 1, image 2.",
+      ]),
+  ],
+
+  // MiniMax H3 Image — still-image sibling of MiniMax H3. Catalog specs ship
+  // modifier=.kontext and also generate from text alone.
+  .init(behaviorClass: .minimaxH3Image, modifier: .none): [
+    .txt2img: ContractTemplate(
+      accepted: merging(
+        FieldBundle.universalImageScalars,
+        FieldBundle.commonImageSubObjects,
+        modernRfExtraSubObjects),
+      silentDrops: modernRfNoClipImageDrops + [
+        SilentDrop(
+          field: "flow_match.resolution_dependent_shift",
+          reason: "MiniMax H3 Image is not resolution-dependent-shift capable engine-side"),
+      ],
+      notes: [
+        "MiniMax H3 Image. Flow matching; Qwen3 text encoder (no CLIP). Made for about 16 megapixels (4096x4096). Distilled: 6 steps (ddim_trailing), cfg 1, shift 3. batch_size is capped to 1 engine-side.",
+      ]),
+    .img2img: ContractTemplate(
+      accepted: merging(
+        FieldBundle.universalImageScalars,
+        FieldBundle.commonImageSubObjects,
+        modernRfExtraSubObjects,
+        img2imgExtras),
+      silentDrops: modernRfNoClipImageDrops + [
+        SilentDrop(
+          field: "flow_match.resolution_dependent_shift",
+          reason: "MiniMax H3 Image is not resolution-dependent-shift capable engine-side"),
+      ],
+      notes: [
+        "MiniMax H3 Image img2img renoise.",
+      ]),
+  ],
+
+  .init(behaviorClass: .minimaxH3Image, modifier: .kontext): [
+    .txt2img: ContractTemplate(
+      accepted: merging(
+        FieldBundle.universalImageScalars,
+        FieldBundle.commonImageSubObjects,
+        modernRfExtraSubObjects),
+      silentDrops: modernRfNoClipImageDrops + [
+        SilentDrop(
+          field: "flow_match.resolution_dependent_shift",
+          reason: "MiniMax H3 Image is not resolution-dependent-shift capable engine-side"),
+      ],
+      notes: [
+        "MiniMax H3 Image. Flow matching; Qwen3 text encoder (no CLIP). Made for about 16 megapixels (4096x4096). Distilled: 6 steps (ddim_trailing), cfg 1, shift 3. batch_size is capped to 1 engine-side.",
+      ]),
+    .edit: ContractTemplate(
+      accepted: merging(
+        FieldBundle.universalImageScalars,
+        merging(["loras": F.loras, "upscaler": F.upscaler], [:]),
+        modernRfExtraSubObjects,
+        merging(instructionEditExtras, ["reference_image": F.referenceImage])),
+      silentDrops: modernRfNoClipImageDrops + [
+        SilentDrop(field: "controlnets", reason: "Kontext edit path does not engage controlnets"),
+        SilentDrop(field: "depth_image", reason: "Not used in the Kontext edit path"),
+        SilentDrop(
+          field: "flow_match.resolution_dependent_shift",
+          reason: "MiniMax H3 Image is not resolution-dependent-shift capable engine-side"),
+      ],
+      notes: [
+        "MiniMax H3 Image instruction-edit. The prompt refers to the images as <Picture 1>, <Picture 2>.",
+      ]),
   ],
 
   // Krea 2 (raw + turbo)
