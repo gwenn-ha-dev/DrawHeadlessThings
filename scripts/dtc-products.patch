@@ -462,6 +462,33 @@ index 1bda67b9..f4e61095 100644
    }
  
    internal final class Storage: @unchecked Sendable {
+diff --git a/Libraries/SwiftDiffusion/Sources/Models/Ideogram4.swift b/Libraries/SwiftDiffusion/Sources/Models/Ideogram4.swift
+index 72ccb596..6850542b 100644
+--- a/Libraries/SwiftDiffusion/Sources/Models/Ideogram4.swift
++++ b/Libraries/SwiftDiffusion/Sources/Models/Ideogram4.swift
+@@ -433,12 +433,16 @@ public func Ideogram4(
+     mapping["final_layer.linear.bias"] = [finalLinear.bias.name]
+     return mapping
+   }
+-  return (
+-    mapper,
+-    Model(
+-      [x] + (textOut.map { [$0] } ?? []) + [imageIndicator, rot] + adalns + [finalScale]
+-        + (referenceOut.map { [$0] } ?? []), [out])
+-  )
++  // DrawHeadlessThings: built step by step, Xcode 26.3 cannot type-check the
++  // single concatenated expression.
++  var inputs: [Model.IO] = [x]
++  if let textOut = textOut { inputs.append(textOut) }
++  inputs.append(imageIndicator)
++  inputs.append(rot)
++  for adaln in adalns { inputs.append(adaln) }
++  inputs.append(finalScale)
++  if let referenceOut = referenceOut { inputs.append(referenceOut) }
++  return (mapper, Model(inputs, [out]))
+ }
+ 
+ private func LoRAIdeogram4Attention(
 diff --git a/Package.resolved b/Package.resolved
 index 37f19eb5..0c3da66e 100644
 --- a/Package.resolved

@@ -22,7 +22,9 @@
 #      of crashing a headless binary;
 #   6. adds `MediaGenerationPipeline.Preview.image(at:)`, a non-trapping twin
 #      of the `Preview` subscript: LTX-2 / LTX-2.3 have no latent-to-RGB
-#      path, so without the archives of (5) the subscript aborts the process.
+#      path, so without the archives of (5) the subscript aborts the process;
+#   7. splits the Ideogram 4 model-input expression, which Xcode 26.3 (CI)
+#      gives up type-checking.
 #
 # The patch no longer touches the engine's s4nnc / ccv pins: DHT follows the
 # revisions the engine itself resolves.
