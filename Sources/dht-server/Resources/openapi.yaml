@@ -153,15 +153,18 @@ components:
         - flux2_4b
         - flux3_5b
         - cosmos2.5_2b
+        - cosmos2.5_2.9b
         - ltx2
         - ltx2.3
         - seedvr2_3b
         - seedvr2_7b
         - hidream_o1
         - ideogram_4
+        - ideogram_4.6
         - krea_2
         - longcat_video_avatar_v1.5
         - minimax_h3
+        - minimax_h3_image
         - moss_image
 
     Sampler:
@@ -1697,6 +1700,8 @@ components:
         - qwenImage21
         - flux3
         - mossImage
+        - ideogram46
+        - minimaxH3Image
         - svdI2v
         - hunyuanVideo
         - wan21

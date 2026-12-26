@@ -34,15 +34,18 @@ enum Architecture: String, Codable, Sendable, CaseIterable {
   case flux2_4b
   case flux3_5b
   case cosmos2_5_2b = "cosmos2.5_2b"
+  case cosmos2_5_2_9b = "cosmos2.5_2.9b"
   case ltx2
   case ltx2_3 = "ltx2.3"
   case seedvr2_3b
   case seedvr2_7b
   case hiDreamO1 = "hidream_o1"
   case ideogram4 = "ideogram_4"
+  case ideogram4_6 = "ideogram_4.6"
   case krea2 = "krea_2"
   case longcatVideoAvatar1_5 = "longcat_video_avatar_v1.5"
   case minimaxH3 = "minimax_h3"
+  case minimaxH3Image = "minimax_h3_image"
   case mossImage = "moss_image"
 
   /// Truth source: `ImageGeneratorUtils.isVideoModel` in the SDK

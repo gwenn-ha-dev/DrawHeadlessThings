@@ -7,6 +7,25 @@ reaches 1.0. Pre-1.0, minor versions may include breaking changes.
 
 ## [Unreleased]
 
+### Fixed
+
+- **LTX-2 / LTX-2.3 generation no longer crashes `dht-server`** (SIGTRAP on
+  the first live preview, #2). Only the Core ML decoders bundled with the Draw
+  Things app can preview these latents; without them the engine aborted the
+  process. Such runs now have no live preview: `preview_png_base64` stays null.
+- `BATCH_SIZE_MAY_CAP` is now also reported for MiniMax H3.
+
+### Changed
+
+- **Engine bump: draw-things-community `6c1dd09` → `91469a8`** (2026-10-20 →
+  2026-12-23, 117 commits), with s4nnc `fb72a77` / ccv `e83d9bd`.
+
+### Added
+
+- `Architecture` values `cosmos2.5_2.9b` (Anima 2.9B), `ideogram_4.6` and
+  `minimax_h3_image`, with capability-map cells. Ideogram 4.6 and MiniMax H3
+  Image do txt2img and, with modifier `kontext` (what the catalog ships), edit.
+
 ## [0.5.0] — 2026-10-21
 
 ### Changed

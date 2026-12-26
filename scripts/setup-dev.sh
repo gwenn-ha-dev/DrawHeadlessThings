@@ -19,7 +19,12 @@
 #   5. turns the forced lookups of the CoreML tiny-decoder archives
 #      (`*_tae.zip`, bundled only by the Draw Things app) into a `nil`
 #      return, so live previews fall back to the latent-to-RGB path instead
-#      of crashing a headless binary.
+#      of crashing a headless binary;
+#   6. adds `MediaGenerationPipeline.Preview.image(at:)`, a non-trapping twin
+#      of the `Preview` subscript: LTX-2 / LTX-2.3 have no latent-to-RGB
+#      path, so without the archives of (5) the subscript aborts the process;
+#   7. splits the Ideogram 4 model-input expression, which Xcode 26.3 (CI)
+#      gives up type-checking.
 #
 # The patch no longer touches the engine's s4nnc / ccv pins: DHT follows the
 # revisions the engine itself resolves.
@@ -30,7 +35,7 @@
 
 set -euo pipefail
 
-PINNED_SHA="6c1dd09303cde8e23b18d1f1e57894a559a498db"
+PINNED_SHA="91469a894539da050a24529a6335a49cc5736d82"
 REPO_URL="https://github.com/drawthingsai/draw-things-community.git"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
