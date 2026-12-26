@@ -7,6 +7,8 @@ reaches 1.0. Pre-1.0, minor versions may include breaking changes.
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-26
+
 ### Fixed
 
 - **LTX-2 / LTX-2.3 generation no longer crashes `dht-server`** (SIGTRAP on
@@ -14,6 +16,8 @@ reaches 1.0. Pre-1.0, minor versions may include breaking changes.
   Things app can preview these latents; without them the engine aborted the
   process. Such runs now have no live preview: `preview_png_base64` stays null.
 - `BATCH_SIZE_MAY_CAP` is now also reported for MiniMax H3.
+- The distributed binaries no longer carry build paths; `notarize.sh` strips
+  them and refuses to sign if one is left.
 
 ### Changed
 

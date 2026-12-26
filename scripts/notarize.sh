@@ -33,8 +33,19 @@ done
 
 # Source paths are compiled into the binaries (C/C++ __FILE__ in the engine
 # and its dependencies): map the checkout to "." so they stay relative.
-DHT_SWIFT_BUILD_FLAGS="-Xswiftc -file-prefix-map -Xswiftc ${ROOT}=. -Xcc -ffile-prefix-map=${ROOT}=. -Xcxx -ffile-prefix-map=${ROOT}=." \
+# DHT_DISTRIBUTION drops the engine's one use of #filePath, which no map covers.
+DHT_SWIFT_BUILD_FLAGS="-Xswiftc -DDHT_DISTRIBUTION -Xswiftc -file-prefix-map -Xswiftc ${ROOT}=. -Xcc -ffile-prefix-map=${ROOT}=. -Xcxx -ffile-prefix-map=${ROOT}=." \
   "${ROOT}/scripts/make-app.sh"
+
+# The debug map still names every object file by absolute path. Drop it (the
+# symbol names stay, so crash reports remain readable), then make sure no
+# home directory is left before anything is signed.
+echo "==> Stripping build paths…"
+for bin in "${APP}/Contents/Resources/dht-server" "${APP}/Contents/MacOS/DHTServer"; do
+  strip -S "${bin}" 2>/dev/null
+  left="$(strings - "${bin}" | grep -c "/Users/" || true)"
+  [ "${left}" = 0 ] || { echo "notarize: ${left} build path(s) left in ${bin}" >&2; exit 1; }
+done
 
 echo "==> Developer ID signature…"
 "${CHARTE}/outils/signer.sh" "${APP}"

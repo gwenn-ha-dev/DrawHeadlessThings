@@ -462,6 +462,29 @@ index 1bda67b9..f4e61095 100644
    }
  
    internal final class Storage: @unchecked Sendable {
+diff --git a/Libraries/MediaGenerationKit/Sources/MediaGenerationResourceLoader.swift b/Libraries/MediaGenerationKit/Sources/MediaGenerationResourceLoader.swift
+index d63caf9c..4381f620 100644
+--- a/Libraries/MediaGenerationKit/Sources/MediaGenerationResourceLoader.swift
++++ b/Libraries/MediaGenerationKit/Sources/MediaGenerationResourceLoader.swift
+@@ -8,12 +8,18 @@ internal enum MediaGenerationResourceLoader {
+       return data
+     }
+ 
++    // DrawHeadlessThings: a distributed binary must not carry the build path,
++    // and the checkout it points to only exists on the build machine.
++    #if DHT_DISTRIBUTION
++      return nil
++    #else
+     let sourceURL = URL(fileURLWithPath: #filePath)
+       .deletingLastPathComponent()
+       .deletingLastPathComponent()
+       .appendingPathComponent("Resources", isDirectory: true)
+       .appendingPathComponent("\(name).\(fileExtension)")
+     return try? Data(contentsOf: sourceURL)
++    #endif
+   }
+ 
+   static func fetchRemoteData(url: URL, timeout: TimeInterval = 10) -> Data? {
 diff --git a/Libraries/SwiftDiffusion/Sources/Models/Ideogram4.swift b/Libraries/SwiftDiffusion/Sources/Models/Ideogram4.swift
 index 72ccb596..6850542b 100644
 --- a/Libraries/SwiftDiffusion/Sources/Models/Ideogram4.swift

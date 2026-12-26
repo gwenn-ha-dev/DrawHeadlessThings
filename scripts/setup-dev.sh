@@ -24,7 +24,9 @@
 #      of the `Preview` subscript: LTX-2 / LTX-2.3 have no latent-to-RGB
 #      path, so without the archives of (5) the subscript aborts the process;
 #   7. splits the Ideogram 4 model-input expression, which Xcode 26.3 (CI)
-#      gives up type-checking.
+#      gives up type-checking;
+#   8. drops the `#filePath` resource fallback when DHT_DISTRIBUTION is
+#      defined (scripts/notarize.sh), so no build path is compiled in.
 #
 # The patch no longer touches the engine's s4nnc / ccv pins: DHT follows the
 # revisions the engine itself resolves.
